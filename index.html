@@ -90,14 +90,41 @@ document.getElementById('download').onclick=async()=>{
  ensureAudio();
  if(!window.MediaRecorder||!renderer.domElement.captureStream){alert('এই ব্রাউজারে ভিডিও রেকর্ড সমর্থিত নয়। Chrome ব্যবহার করুন।');return;}
  if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return;}
- recordedChunks=[];const videoStream=renderer.domElement.captureStream(30);const tracks=[...videoStream.getVideoTracks()];
- if(window.__sfxRecordDestination)tracks.push(...window.__sfxRecordDestination.stream.getAudioTracks());
- const stream=new MediaStream(tracks);let mime='video/webm;codecs=vp9,opus';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
- mediaRecorder=new MediaRecorder(stream,{mimeType:mime});mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data);};
- mediaRecorder.onstop=()=>{const blob=new Blob(recordedChunks,{type:'video/webm'});if(!blob.size){alert('ভিডিও রেকর্ড হয়নি। Chrome-এ আবার চেষ্টা করুন।');return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='green-giant-princess-bangla-animation.webm';document.body.appendChild(a);a.click();a.remove();document.getElementById('exportNote').textContent='ভিডিও তৈরি হয়েছে। Downloads ফোল্ডারে দেখুন।';setTimeout(()=>URL.revokeObjectURL(url),60000);document.getElementById('download').textContent='⬇ ভিডিও ডাউনলোড';};
- mediaRecorder.start(500);elapsed=0;lastCaption=-1;lastSfx=-1;playing=true;speakBangla(caption.textContent);document.getElementById('play').textContent='❚❚ Pause';document.getElementById('download').textContent='⏹ রেকর্ড শেষ ও ডাউনলোড';document.getElementById('exportNote').textContent='রেকর্ড চলছে—৯০ সেকেন্ড শেষে স্বয়ংক্রিয় ডাউনলোড হবে।';
- const stopCheck=()=>{if(mediaRecorder&&mediaRecorder.state==='recording'&&elapsed>=90){playing=false;mediaRecorder.stop();}};
- window.__stopAnimationRecording=stopCheck;
+ // Capture Chrome tab audio so browser speechSynthesis voice is included in the downloaded file.
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){alert('এই সুবিধার জন্য Chrome ব্রাউজার ব্যবহার করুন।');return;}
+ let tabCapture;
+ try{
+   tabCapture=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+ }catch(err){
+   document.getElementById('exportNote').textContent='স্ক্রিন/ট্যাব শেয়ার অনুমতি দেওয়া হয়নি। আবার Download চাপুন।';
+   return;
+ }
+ const tabAudio=tabCapture.getAudioTracks();
+ if(!tabAudio.length){
+   tabCapture.getTracks().forEach(t=>t.stop());
+   alert('Share tab audio চালু হয়নি। Chrome-এর Share this tab নির্বাচন করে Share tab audio টিক দিন, তারপর আবার চেষ্টা করুন।');
+   return;
+ }
+ recordedChunks=[];
+ const videoStream=renderer.domElement.captureStream(30);
+ const tracks=[...videoStream.getVideoTracks(),...tabAudio];
+ const stream=new MediaStream(tracks);
+ let mime='video/webm;codecs=vp9,opus';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+ mediaRecorder=new MediaRecorder(stream,{mimeType:mime});
+ mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data);};
+ mediaRecorder.onstop=()=>{
+   const blob=new Blob(recordedChunks,{type:'video/webm'});
+   if(!blob.size){alert('ভিডিও রেকর্ড হয়নি। Chrome-এ আবার চেষ্টা করুন।');}
+   else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='green-giant-princess-bangla-with-audio.webm';document.body.appendChild(a);a.click();a.remove();document.getElementById('exportNote').textContent='বাংলা কণ্ঠ ও সাউন্ডসহ ভিডিও তৈরি হয়েছে। Downloads ফোল্ডারে দেখুন।';setTimeout(()=>URL.revokeObjectURL(url),60000);}
+   tabCapture.getTracks().forEach(t=>t.stop());
+   videoStream.getTracks().forEach(t=>t.stop());
+   document.getElementById('download').textContent='⬇ ভিডিও ডাউনলোড';
+ };
+ mediaRecorder.start(500);elapsed=0;lastCaption=-1;lastSfx=-1;playing=true;speakBangla(caption.textContent);
+ document.getElementById('play').textContent='❚❚ Pause';
+ document.getElementById('download').textContent='⏹ রেকর্ড শেষ ও ডাউনলোড';
+ document.getElementById('exportNote').textContent='রেকর্ড চলছে—বাংলা কণ্ঠসহ ট্যাব অডিও রেকর্ড হচ্ছে। ৯০ সেকেন্ড শেষে ডাউনলোড হবে।';
+ window.__stopAnimationRecording=()=>{if(mediaRecorder&&mediaRecorder.state==='recording'&&elapsed>=90){playing=false;mediaRecorder.stop();}};
 };
 
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(playing){elapsed+=dt;if(elapsed>=90){elapsed=90;playing=false;document.getElementById('play').textContent='▶ Play'}}const t=elapsed;updateStory(t);speakCurrentCaption(t);soundEvent(t);if(window.__stopAnimationRecording)window.__stopAnimationRecording();giant.position.y=Math.abs(Math.sin(now*.002))*.07;giant.rotation.y=Math.sin(now*.0008)*.08;princess.position.y=Math.sin(now*.0022)*.04;monster.rotation.y=Math.sin(now*.003)*.18;crystal.rotation.y+=dt*1.2;crystal.rotation.x+=dt*.35;particles.children.forEach(p=>{p.position.y+=Math.sin(now*.001+p.userData.phase)*dt*.35});const targetX=t<18?0:(t<30?4:(t<65?2:0)),targetZ=t<30?16:18;camera.position.x+=(targetX-camera.position.x)*.018;camera.position.z+=(targetZ-camera.position.z)*.012;camera.lookAt(t<30?new THREE.Vector3(0,2,0):new THREE.Vector3(1,2,0));timeEl.textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')} / 01:30`;bar.style.width=(t/90*100)+'%';renderer.render(scene,camera)}
