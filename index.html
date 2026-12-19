@@ -11,7 +11,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a2a;fon
 #caption{position:absolute;left:5%;right:5%;bottom:70px;text-align:center;font-size:clamp(18px,3vw,30px);font-weight:700;text-shadow:0 3px 8px #000;background:#07101c99;padding:14px;border-radius:14px}
 #time{position:absolute;left:18px;bottom:18px;background:#07101caa;padding:8px 12px;border-radius:10px}
 #bar{position:absolute;left:0;bottom:0;height:6px;background:#ffd34e;width:0;transition:width .1s}
-#controls{position:fixed;right:15px;top:15px;display:flex;gap:8px;z-index:2}
+#controls{position:fixed;right:15px;top:15px;display:flex;gap:8px;z-index:2;flex-wrap:wrap;justify-content:flex-end;max-width:75vw}
 button{border:0;border-radius:10px;padding:10px 14px;background:#ffd34e;color:#17202b;font-weight:700;cursor:pointer}
 #hint{position:absolute;top:68px;left:50%;transform:translateX(-50%);font-size:12px;color:#e8efff;background:#07101c88;padding:6px 10px;border-radius:8px}
 </style>
@@ -22,7 +22,7 @@ button{border:0;border-radius:10px;padding:10px 14px;background:#ffd34e;color:#1
 <div id="hint">Play চাপুন • ৯০ সেকেন্ডের 3D অ্যানিমেশন</div>
 <div id="caption">এক দূর পাহাড়ে শুরু হলো এক আশ্চর্য অভিযান…</div>
 <div id="time">00:00 / 01:30</div><div id="bar"></div></div>
-<div id="controls"><button id="play">▶ Play</button><button id="restart">↻ Restart</button></div>
+<div id="controls"><button id="play">▶ Play</button><button id="restart">↻ Restart</button><button id="voice">🔊 বাংলা কণ্ঠ: চালু</button><button id="download">⬇ ভিডিও ডাউনলোড</button></div><div id="exportNote" style="position:fixed;left:10px;top:14px;max-width:44vw;color:white;background:#07101cbb;padding:8px 10px;border-radius:9px;font-size:11px;z-index:3">ভিডিও রেকর্ডে দৃশ্য ও সাউন্ড ইফেক্ট থাকবে। ব্রাউজারের বাংলা TTS কণ্ঠ ডাউনলোডে নাও থাকতে পারে।</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc8ed);scene.fog=new THREE.Fog(0x8bc8ed,28,95);
@@ -49,6 +49,56 @@ const particles=new THREE.Group();scene.add(particles);for(let i=0;i<70;i++){con
 const captions=[[0,"এক দূর পাহাড়ে শুরু হলো এক আশ্চর্য অভিযান…"],[8,"সবুজ দৈত্য টাইটান রাজকন্যাকে নিয়ে এগিয়ে চলল রহস্যময় পাহাড়ের দিকে।"],[18,"হঠাৎ তারা দেখতে পেল পাহাড়ের চূড়ায় এক প্রাচীন জাদুর দুর্গ!"],[29,"ঠিক তখনই অন্ধকারের ভেতর থেকে বেরিয়ে এলো ভয়ংকর ছায়া-দানব!"],[40,"দানবটি রাজকন্যার দিকে ছুটে এলো। টাইটান তাকে রক্ষা করতে সামনে দাঁড়াল।"],[52,"টাইটান তার শক্তিশালী হাত দিয়ে দানবের আঘাত ঠেকিয়ে দিল!"],[65,"রাজকন্যা তার মুকুটের জাদুশক্তি জাগিয়ে তুলল।"],[76,"নীল আলোর ঝলকে ছায়া-দানব অন্ধকারে মিলিয়ে গেল!"],[85,"পাহাড় রক্ষা পেল। কিন্তু দুর্গের ভেতরে অপেক্ষা করছে আরও বড় রহস্য…"]];
 let playing=false,elapsed=0,last=0;const caption=document.getElementById('caption'),timeEl=document.getElementById('time'),bar=document.getElementById('bar');
 function updateStory(t){let item=captions[0];for(const c of captions)if(t>=c[0])item=c;caption.textContent=item[1];monster.visible=t>29&&t<78;crystal.visible=t>65;beam.intensity=t>65?4:0;if(t>29&&t<78){monster.position.x=8-(t-29)*.22;monster.position.z=-1}if(t>=78)monster.position.x=18;giant.position.x=t<29?-3:(t<55?-3+(t-29)*.09:-.66);princess.position.x=t<65?1:1.8}
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(playing){elapsed+=dt;if(elapsed>=90){elapsed=90;playing=false;document.getElementById('play').textContent='▶ Play'}}const t=elapsed;updateStory(t);giant.position.y=Math.abs(Math.sin(now*.002))*.07;giant.rotation.y=Math.sin(now*.0008)*.08;princess.position.y=Math.sin(now*.0022)*.04;monster.rotation.y=Math.sin(now*.003)*.18;crystal.rotation.y+=dt*1.2;crystal.rotation.x+=dt*.35;particles.children.forEach(p=>{p.position.y+=Math.sin(now*.001+p.userData.phase)*dt*.35});const targetX=t<18?0:(t<30?4:(t<65?2:0)),targetZ=t<30?16:18;camera.position.x+=(targetX-camera.position.x)*.018;camera.position.z+=(targetZ-camera.position.z)*.012;camera.lookAt(t<30?new THREE.Vector3(0,2,0):new THREE.Vector3(1,2,0));timeEl.textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')} / 01:30`;bar.style.width=(t/90*100)+'%';renderer.render(scene,camera)}
-requestAnimationFrame(animate);document.getElementById('play').onclick=()=>{if(elapsed>=90)elapsed=0;playing=!playing;document.getElementById('play').textContent=playing?'❚❚ Pause':'▶ Play'};document.getElementById('restart').onclick=()=>{elapsed=0;playing=true;document.getElementById('play').textContent='❚❚ Pause'};addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+let voiceEnabled=true, lastCaption=-1, lastSfx=-1, audioCtx=null, sfxGain=null, mediaRecorder=null, recordedChunks=[];
+function speakBangla(text){
+ if(!voiceEnabled || !('speechSynthesis' in window)) return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);u.lang='bn-BD';u.rate=.92;u.pitch=1.0;u.volume=1;
+ const voices=speechSynthesis.getVoices();const bn=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('bn'));
+ if(bn)u.voice=bn;
+ speechSynthesis.speak(u);
+}
+function ensureAudio(){
+ if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();sfxGain=audioCtx.createGain();sfxGain.gain.value=.24;sfxGain.connect(audioCtx.destination);const recDest=audioCtx.createMediaStreamDestination();sfxGain.connect(recDest);window.__sfxRecordDestination=recDest;}
+ if(audioCtx.state==='suspended')audioCtx.resume();
+}
+function tone(freq,duration,type='sine',volume=.22,slide=0){
+ if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),audioCtx.currentTime+duration);
+ g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(volume,audioCtx.currentTime+.025);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);
+ o.connect(g);g.connect(sfxGain);o.start();o.stop(audioCtx.currentTime+duration+.03);
+}
+function soundEvent(t){
+ const events=[0,18,29,40,52,65,76,85];let idx=-1;for(let i=0;i<events.length;i++)if(t>=events[i])idx=i;
+ if(idx===lastSfx)return;lastSfx=idx;
+ if(idx===0){tone(440,.35,'sine',.12);tone(660,.5,'sine',.10);}
+ if(idx===1){tone(260,.45,'triangle',.15,-100);}
+ if(idx===2){tone(180,.8,'sawtooth',.16,-110);}
+ if(idx===3){tone(110,.35,'square',.18,-55);tone(85,.55,'triangle',.16,-35);}
+ if(idx===4){tone(95,.5,'sawtooth',.2,-45);}
+ if(idx===5){tone(140,.25,'triangle',.18,220);tone(95,.45,'sine',.12,-40);}
+ if(idx===6){tone(520,.5,'sine',.16,450);tone(780,.65,'sine',.12,350);}
+ if(idx===7){tone(660,.4,'sine',.12,200);tone(880,.7,'sine',.12,180);}
+}
+function speakCurrentCaption(t){
+ let idx=0;for(let i=0;i<captions.length;i++)if(t>=captions[i][0])idx=i;
+ if(idx!==lastCaption){lastCaption=idx;speakBangla(captions[idx][1]);}
+}
+document.getElementById('voice').onclick=()=>{voiceEnabled=!voiceEnabled;document.getElementById('voice').textContent=voiceEnabled?'🔊 বাংলা কণ্ঠ: চালু':'🔇 বাংলা কণ্ঠ: বন্ধ';if(!voiceEnabled&&'speechSynthesis'in window)speechSynthesis.cancel();else speakBangla(caption.textContent);};
+document.getElementById('download').onclick=async()=>{
+ ensureAudio();
+ if(!window.MediaRecorder||!renderer.domElement.captureStream){alert('এই ব্রাউজারে ভিডিও রেকর্ড সমর্থিত নয়। Chrome ব্যবহার করুন।');return;}
+ if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return;}
+ recordedChunks=[];const videoStream=renderer.domElement.captureStream(30);const tracks=[...videoStream.getVideoTracks()];
+ if(window.__sfxRecordDestination)tracks.push(...window.__sfxRecordDestination.stream.getAudioTracks());
+ const stream=new MediaStream(tracks);let mime='video/webm;codecs=vp9,opus';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+ mediaRecorder=new MediaRecorder(stream,{mimeType:mime});mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data);};
+ mediaRecorder.onstop=()=>{const blob=new Blob(recordedChunks,{type:'video/webm'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='green-giant-princess-bangla-animation.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);document.getElementById('download').textContent='⬇ ভিডিও ডাউনলোড';};
+ mediaRecorder.start();elapsed=0;lastCaption=-1;lastSfx=-1;playing=true;document.getElementById('play').textContent='❚❚ Pause';document.getElementById('download').textContent='⏹ রেকর্ড শেষ ও ডাউনলোড';alert('ভিডিও রেকর্ড শুরু হয়েছে। ৯০ সেকেন্ড শেষে স্বয়ংক্রিয়ভাবে ডাউনলোড হবে। চাইলে রেকর্ড শেষ বোতাম চাপুন।');
+ const stopCheck=()=>{if(mediaRecorder&&mediaRecorder.state==='recording'&&elapsed>=90){playing=false;mediaRecorder.stop();}};
+ window.__stopAnimationRecording=stopCheck;
+};
+
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(playing){elapsed+=dt;if(elapsed>=90){elapsed=90;playing=false;document.getElementById('play').textContent='▶ Play'}}const t=elapsed;updateStory(t);speakCurrentCaption(t);soundEvent(t);if(window.__stopAnimationRecording)window.__stopAnimationRecording();giant.position.y=Math.abs(Math.sin(now*.002))*.07;giant.rotation.y=Math.sin(now*.0008)*.08;princess.position.y=Math.sin(now*.0022)*.04;monster.rotation.y=Math.sin(now*.003)*.18;crystal.rotation.y+=dt*1.2;crystal.rotation.x+=dt*.35;particles.children.forEach(p=>{p.position.y+=Math.sin(now*.001+p.userData.phase)*dt*.35});const targetX=t<18?0:(t<30?4:(t<65?2:0)),targetZ=t<30?16:18;camera.position.x+=(targetX-camera.position.x)*.018;camera.position.z+=(targetZ-camera.position.z)*.012;camera.lookAt(t<30?new THREE.Vector3(0,2,0):new THREE.Vector3(1,2,0));timeEl.textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')} / 01:30`;bar.style.width=(t/90*100)+'%';renderer.render(scene,camera)}
+requestAnimationFrame(animate);document.getElementById('play').onclick=()=>{ensureAudio();if(elapsed>=90)elapsed=0;playing=!playing;document.getElementById('play').textContent=playing?'❚❚ Pause':'▶ Play'};document.getElementById('restart').onclick=()=>{ensureAudio();if('speechSynthesis'in window)speechSynthesis.cancel();lastCaption=-1;lastSfx=-1;elapsed=0;playing=true;document.getElementById('play').textContent='❚❚ Pause'};addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
