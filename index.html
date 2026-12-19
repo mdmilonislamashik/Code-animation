@@ -90,24 +90,23 @@ document.getElementById('download').onclick=async()=>{
  ensureAudio();
  if(!window.MediaRecorder||!renderer.domElement.captureStream){alert('এই ব্রাউজারে ভিডিও রেকর্ড সমর্থিত নয়। Chrome ব্যবহার করুন।');return;}
  if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return;}
- // Capture Chrome tab audio so browser speechSynthesis voice is included in the downloaded file.
- if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){alert('এই সুবিধার জন্য Chrome ব্রাউজার ব্যবহার করুন।');return;}
- let tabCapture;
- try{
-   tabCapture=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
- }catch(err){
-   document.getElementById('exportNote').textContent='স্ক্রিন/ট্যাব শেয়ার অনুমতি দেওয়া হয়নি। আবার Download চাপুন।';
-   return;
- }
- const tabAudio=tabCapture.getAudioTracks();
- if(!tabAudio.length){
-   tabCapture.getTracks().forEach(t=>t.stop());
-   alert('Share tab audio চালু হয়নি। Chrome-এর Share this tab নির্বাচন করে Share tab audio টিক দিন, তারপর আবার চেষ্টা করুন।');
-   return;
+ // Record canvas video plus WebAudio sound effects. Android browsers may not expose tab audio.
+ let tabCapture=null, tabAudio=[];
+ if(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia){
+   try{
+     tabCapture=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+     tabAudio=tabCapture.getAudioTracks();
+   }catch(err){ tabCapture=null; }
  }
  recordedChunks=[];
  const videoStream=renderer.domElement.captureStream(30);
- const tracks=[...videoStream.getVideoTracks(),...tabAudio];
+ const sfxTracks=window.__sfxRecordDestination?window.__sfxRecordDestination.stream.getAudioTracks():[];
+ const tracks=[...videoStream.getVideoTracks(),...sfxTracks,...tabAudio];
+ if(!sfxTracks.length&&!tabAudio.length){
+   if(tabCapture)tabCapture.getTracks().forEach(t=>t.stop());
+   alert('এই ব্রাউজার অডিও রেকর্ড করতে পারছে না। Chrome-এর নতুন সংস্করণে আবার চেষ্টা করুন।');
+   return;
+ }
  const stream=new MediaStream(tracks);
  let mime='video/webm;codecs=vp9,opus';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
  mediaRecorder=new MediaRecorder(stream,{mimeType:mime});
@@ -116,14 +115,15 @@ document.getElementById('download').onclick=async()=>{
    const blob=new Blob(recordedChunks,{type:'video/webm'});
    if(!blob.size){alert('ভিডিও রেকর্ড হয়নি। Chrome-এ আবার চেষ্টা করুন।');}
    else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='green-giant-princess-bangla-with-audio.webm';document.body.appendChild(a);a.click();a.remove();document.getElementById('exportNote').textContent='বাংলা কণ্ঠ ও সাউন্ডসহ ভিডিও তৈরি হয়েছে। Downloads ফোল্ডারে দেখুন।';setTimeout(()=>URL.revokeObjectURL(url),60000);}
-   tabCapture.getTracks().forEach(t=>t.stop());
+   if(tabCapture)tabCapture.getTracks().forEach(t=>t.stop());
    videoStream.getTracks().forEach(t=>t.stop());
+   sfxTracks.forEach(t=>t.stop());
    document.getElementById('download').textContent='⬇ ভিডিও ডাউনলোড';
  };
  mediaRecorder.start(500);elapsed=0;lastCaption=-1;lastSfx=-1;playing=true;speakBangla(caption.textContent);
  document.getElementById('play').textContent='❚❚ Pause';
  document.getElementById('download').textContent='⏹ রেকর্ড শেষ ও ডাউনলোড';
- document.getElementById('exportNote').textContent='রেকর্ড চলছে—বাংলা কণ্ঠসহ ট্যাব অডিও রেকর্ড হচ্ছে। ৯০ সেকেন্ড শেষে ডাউনলোড হবে।';
+ document.getElementById('exportNote').textContent='রেকর্ড চলছে—সাউন্ড ইফেক্ট যুক্ত হচ্ছে। বাংলা TTS কণ্ঠ সব ফোনে রেকর্ড নাও হতে পারে। ৯০ সেকেন্ড শেষে ডাউনলোড হবে।';
  window.__stopAnimationRecording=()=>{if(mediaRecorder&&mediaRecorder.state==='recording'&&elapsed>=90){playing=false;mediaRecorder.stop();}};
 };
 
