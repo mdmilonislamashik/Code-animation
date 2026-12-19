@@ -7,13 +7,16 @@
 <style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a2a;font-family:system-ui,sans-serif}
 #stage{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none;color:white}
-#title{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:20px;background:#07101caa;font-weight:700;text-align:center}
+#title{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:88vw;padding:7px 12px;border-radius:16px;background:#07101cbb;font-weight:700;text-align:center;font-size:clamp(13px,2.5vw,20px)}
 #caption{position:absolute;left:5%;right:5%;bottom:70px;text-align:center;font-size:clamp(18px,3vw,30px);font-weight:700;text-shadow:0 3px 8px #000;background:#07101c99;padding:14px;border-radius:14px}
 #time{position:absolute;left:18px;bottom:18px;background:#07101caa;padding:8px 12px;border-radius:10px}
 #bar{position:absolute;left:0;bottom:0;height:6px;background:#ffd34e;width:0;transition:width .1s}
-#controls{position:fixed;right:15px;top:15px;display:flex;gap:8px;z-index:2;flex-wrap:wrap;justify-content:flex-end;max-width:75vw}
+#controls{position:fixed;left:8px;right:8px;top:54px;display:flex;gap:7px;z-index:10;flex-wrap:wrap;justify-content:center;max-width:none;pointer-events:auto}
 button{border:0;border-radius:10px;padding:10px 14px;background:#ffd34e;color:#17202b;font-weight:700;cursor:pointer}
-#hint{position:absolute;top:68px;left:50%;transform:translateX(-50%);font-size:12px;color:#e8efff;background:#07101c88;padding:6px 10px;border-radius:8px}
+#hint{position:absolute;top:112px;left:50%;transform:translateX(-50%);font-size:11px;color:#e8efff;background:#07101c88;padding:5px 9px;border-radius:8px;text-align:center;max-width:85vw}
+#exportNote{position:fixed!important;top:145px!important;left:8px!important;right:8px!important;max-width:none!important;text-align:center;pointer-events:none;z-index:1!important;opacity:.82}
+button{touch-action:manipulation;min-height:42px}
+@media(min-width:700px){#controls{top:58px}#exportNote{top:112px!important}#hint{top:158px}}
 </style>
 </head>
 <body>
@@ -22,7 +25,7 @@ button{border:0;border-radius:10px;padding:10px 14px;background:#ffd34e;color:#1
 <div id="hint">Play চাপুন • ৯০ সেকেন্ডের 3D অ্যানিমেশন</div>
 <div id="caption">এক দূর পাহাড়ে শুরু হলো এক আশ্চর্য অভিযান…</div>
 <div id="time">00:00 / 01:30</div><div id="bar"></div></div>
-<div id="controls"><button id="play">▶ Play</button><button id="restart">↻ Restart</button><button id="voice">🔊 বাংলা কণ্ঠ: চালু</button><button id="download">⬇ ভিডিও ডাউনলোড</button></div><div id="exportNote" style="position:fixed;left:10px;top:14px;max-width:44vw;color:white;background:#07101cbb;padding:8px 10px;border-radius:9px;font-size:11px;z-index:3">ভিডিও রেকর্ডে দৃশ্য ও সাউন্ড ইফেক্ট থাকবে। ব্রাউজারের বাংলা TTS কণ্ঠ ডাউনলোডে নাও থাকতে পারে।</div>
+<div id="controls"><button id="play">▶ Play</button><button id="restart">↻ Restart</button><button id="voice">🔊 বাংলা কণ্ঠ: চালু</button><button id="download">⬇ ভিডিও ডাউনলোড</button></div><div id="exportNote" style="color:white;background:#07101cbb;padding:7px 10px;border-radius:9px;font-size:11px">ভিডিও ও অডিও ডাউনলোডের নির্দেশনা এখানে দেখানো হবে।</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const mount=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0x8bc8ed);scene.fog=new THREE.Fog(0x8bc8ed,28,95);
@@ -40,15 +43,27 @@ for(let i=0;i<18;i++){const x=(Math.random()-.5)*65,z=-8-Math.random()*30;cylind
 const castle=new THREE.Group();scene.add(castle);castle.position.set(8,0,-19);box(castle,stone,0,2,0,7,4,3);
 for(const x of [-3,3]){box(castle,stone,x,3,0,1.4,6,1.5);const roof=new THREE.Mesh(new THREE.ConeGeometry(1.15,2,4),red);roof.position.set(x,7,0);roof.rotation.y=Math.PI/4;castle.add(roof)}
 box(castle,black,0,1.1,1.56,1.5,2.2,.15);for(const x of [-1.5,0,1.5])box(castle,gold,x,3.1,1.56,.35,.7,.1);
-function makeGiant(){const g=new THREE.Group();sphere(g,green,0,2.7,0,1.35,1.55,.85);sphere(g,green,0,4.55,0,.95,.95,.78);sphere(g,white,-.34,4.68,.68,.23,.25,.12);sphere(g,white,.34,4.68,.68,.23,.25,.12);sphere(g,black,-.34,4.66,.79,.09,.12,.06);sphere(g,black,.34,4.66,.79,.09,.12,.06);sphere(g,darkGreen,0,4.25,.73,.28,.13,.12);sphere(g,green,-1.5,2.75,0,.38,1.05,.42);sphere(g,green,1.5,2.75,0,.38,1.05,.42);sphere(g,green,-.55,.75,0,.48,.85,.5);sphere(g,green,.55,.75,0,.48,.85,.5);box(g,blue,0,1.85,0,1.45,.5,.9);box(g,gold,0,1.55,.48,1.25,.13,.08);return g}
-function makePrincess(){const p=new THREE.Group();cylinder(p,purple,0,1.2,0,.18,.72,1.8);sphere(p,skin,0,2.35,0,.48,.55,.42);sphere(p,mat(0x5a2b19),0,2.68,-.02,.5,.35,.45);sphere(p,skin,0,2.32,.39,.08,.08,.05);sphere(p,white,-.17,2.4,.36,.07,.08,.04);sphere(p,white,.17,2.4,.36,.07,.08,.04);sphere(p,black,-.17,2.4,.4,.03,.04,.02);sphere(p,black,.17,2.4,.4,.03,.04,.02);cylinder(p,gold,0,2.92,0,.03,.35,.55);for(let i=0;i<3;i++)sphere(p,gold,(i-1)*.22,2.85,.2,.08,.12,.08);sphere(p,gold,0,1.95,.03,.55,.12,.5);return p}
+function makeGiant(){const g=new THREE.Group();sphere(g,green,0,2.7,0,1.35,1.55,.85);sphere(g,green,0,4.55,0,.95,.95,.78);sphere(g,white,-.34,4.68,.68,.23,.25,.12);sphere(g,white,.34,4.68,.68,.23,.25,.12);sphere(g,black,-.34,4.66,.79,.09,.12,.06);sphere(g,black,.34,4.66,.79,.09,.12,.06);sphere(g,darkGreen,0,4.25,.73,.28,.13,.12);const la=sphere(g,green,-1.5,2.75,0,.38,1.05,.42);la.name='leftArm';const ra=sphere(g,green,1.5,2.75,0,.38,1.05,.42);ra.name='rightArm';sphere(g,green,-.55,.75,0,.48,.85,.5);sphere(g,green,.55,.75,0,.48,.85,.5);box(g,blue,0,1.85,0,1.45,.5,.9);box(g,gold,0,1.55,.48,1.25,.13,.08);return g}
+function makePrincess(){const p=new THREE.Group();cylinder(p,purple,0,1.2,0,.18,.72,1.8);sphere(p,skin,0,2.35,0,.48,.55,.42);sphere(p,mat(0x5a2b19),0,2.68,-.02,.5,.35,.45);sphere(p,skin,0,2.32,.39,.08,.08,.05);sphere(p,white,-.17,2.4,.36,.07,.08,.04);sphere(p,white,.17,2.4,.36,.07,.08,.04);sphere(p,black,-.17,2.4,.4,.03,.04,.02);sphere(p,black,.17,2.4,.4,.03,.04,.02);cylinder(p,gold,0,2.92,0,.03,.35,.55);for(let i=0;i<3;i++)sphere(p,gold,(i-1)*.22,2.85,.2,.08,.12,.08);const a=sphere(p,skin,-.53,2.05,0,.16,.48,.16);a.name='leftArm';const b=sphere(p,skin,.53,2.05,0,.16,.48,.16);b.name='rightArm';sphere(p,gold,0,1.95,.03,.55,.12,.5);return p}
 const giant=makeGiant();giant.position.set(-3,0,3);scene.add(giant);const princess=makePrincess();princess.position.set(1,0,3);scene.add(princess);
 const monster=new THREE.Group();scene.add(monster);monster.position.set(13,0,-2);monster.visible=false;sphere(monster,mat(0x29233f),0,2,0,1.2,1.7,.8);sphere(monster,mat(0x39234c),0,4,0,.9,.9,.7);sphere(monster,red,-.3,4.1,.62,.13,.1,.08);sphere(monster,red,.3,4.1,.62,.13,.1,.08);for(const s of [-1,1])sphere(monster,mat(0x29233f),s*1.35,2.3,0,.35,1.1,.4);
 const crystal=new THREE.Group();scene.add(crystal);crystal.position.set(0,4,-6);crystal.visible=false;const crystalMesh=new THREE.Mesh(new THREE.OctahedronGeometry(1.1),new THREE.MeshStandardMaterial({color:0x68f5ff,emissive:0x18aaff,emissiveIntensity:1.8,metalness:.3,roughness:.15}));crystal.add(crystalMesh);const beam=new THREE.PointLight(0x4bdfff,0,18);beam.position.copy(crystal.position);scene.add(beam);
 const particles=new THREE.Group();scene.add(particles);for(let i=0;i<70;i++){const q=sphere(particles,mat(0x8af4ff),(Math.random()-.5)*8,Math.random()*7-1,(Math.random()-.5)*8,.045,.045,.045);q.userData.phase=Math.random()*6.28}
 const captions=[[0,"এক দূর পাহাড়ে শুরু হলো এক আশ্চর্য অভিযান…"],[8,"সবুজ দৈত্য টাইটান রাজকন্যাকে নিয়ে এগিয়ে চলল রহস্যময় পাহাড়ের দিকে।"],[18,"হঠাৎ তারা দেখতে পেল পাহাড়ের চূড়ায় এক প্রাচীন জাদুর দুর্গ!"],[29,"ঠিক তখনই অন্ধকারের ভেতর থেকে বেরিয়ে এলো ভয়ংকর ছায়া-দানব!"],[40,"দানবটি রাজকন্যার দিকে ছুটে এলো। টাইটান তাকে রক্ষা করতে সামনে দাঁড়াল।"],[52,"টাইটান তার শক্তিশালী হাত দিয়ে দানবের আঘাত ঠেকিয়ে দিল!"],[65,"রাজকন্যা তার মুকুটের জাদুশক্তি জাগিয়ে তুলল।"],[76,"নীল আলোর ঝলকে ছায়া-দানব অন্ধকারে মিলিয়ে গেল!"],[85,"পাহাড় রক্ষা পেল। কিন্তু দুর্গের ভেতরে অপেক্ষা করছে আরও বড় রহস্য…"]];
 let playing=false,elapsed=0,last=0;const caption=document.getElementById('caption'),timeEl=document.getElementById('time'),bar=document.getElementById('bar');
-function updateStory(t){let item=captions[0];for(const c of captions)if(t>=c[0])item=c;caption.textContent=item[1];monster.visible=t>29&&t<78;crystal.visible=t>65;beam.intensity=t>65?4:0;if(t>29&&t<78){monster.position.x=8-(t-29)*.22;monster.position.z=-1}if(t>=78)monster.position.x=18;giant.position.x=t<29?-3:(t<55?-3+(t-29)*.09:-.66);princess.position.x=t<65?1:1.8}
+function updateStory(t){let item=captions[0];for(const c of captions)if(t>=c[0])item=c;caption.textContent=item[1];monster.visible=t>29&&t<78;crystal.visible=t>65;beam.intensity=t>65?4+Math.sin(t*5)*1.2:0;
+ const leftArm=giant.getObjectByName('leftArm'),rightArm=giant.getObjectByName('rightArm'),pLeft=princess.getObjectByName('leftArm'),pRight=princess.getObjectByName('rightArm');
+ giant.position.x=t<29?-3:(t<55?-3+(t-29)*.07:-1.18);princess.position.x=t<65?1:1.55;
+ if(t<40){leftArm.rotation.z=0;rightArm.rotation.z=0;}else if(t<65){leftArm.rotation.z=-.95;rightArm.rotation.z=.95;}else{leftArm.rotation.z=-.25;rightArm.rotation.z=.25;}
+ if(t<65){pLeft.rotation.z=0;pRight.rotation.z=0;}else{pLeft.rotation.z=-1.15-Math.sin(t*3)*.12;pRight.rotation.z=1.15+Math.sin(t*3)*.12;}
+ if(t>29&&t<40){monster.position.set(7-(t-29)*.24,0,-1);monster.rotation.y=-.25;}
+ else if(t>=40&&t<55){monster.position.set(4.36+Math.sin(t*2)*.15,0,-.5);monster.rotation.y=.25;}
+ else if(t>=55&&t<78){monster.position.set(4.4+(t-55)*.32,0,-1);monster.rotation.y=Math.sin(t*4)*.3;}
+ else if(t>=78){monster.position.x=18;}
+ giant.rotation.y=t>29&&t<55?.22:0;
+ crystal.position.y=t>65?4.1+Math.sin(t*4)*.18:4;
+ particles.children.forEach((p,i)=>{if(t>65){const a=t*1.8+i*.9;p.position.x=Math.cos(a)*(1.5+(i%4)*.25);p.position.z=-6+Math.sin(a)*(1.5+(i%4)*.25);p.position.y=3.8+Math.sin(a*1.3)*1.5;}});
+}
 
 let voiceEnabled=true, lastCaption=-1, lastSfx=-1, audioCtx=null, sfxGain=null, mediaRecorder=null, recordedChunks=[];
 function speakBangla(text){
@@ -127,6 +142,6 @@ document.getElementById('download').onclick=async()=>{
  window.__stopAnimationRecording=()=>{if(mediaRecorder&&mediaRecorder.state==='recording'&&elapsed>=90){playing=false;mediaRecorder.stop();}};
 };
 
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(playing){elapsed+=dt;if(elapsed>=90){elapsed=90;playing=false;document.getElementById('play').textContent='▶ Play'}}const t=elapsed;updateStory(t);speakCurrentCaption(t);soundEvent(t);if(window.__stopAnimationRecording)window.__stopAnimationRecording();giant.position.y=Math.abs(Math.sin(now*.002))*.07;giant.rotation.y=Math.sin(now*.0008)*.08;princess.position.y=Math.sin(now*.0022)*.04;monster.rotation.y=Math.sin(now*.003)*.18;crystal.rotation.y+=dt*1.2;crystal.rotation.x+=dt*.35;particles.children.forEach(p=>{p.position.y+=Math.sin(now*.001+p.userData.phase)*dt*.35});const targetX=t<18?0:(t<30?4:(t<65?2:0)),targetZ=t<30?16:18;camera.position.x+=(targetX-camera.position.x)*.018;camera.position.z+=(targetZ-camera.position.z)*.012;camera.lookAt(t<30?new THREE.Vector3(0,2,0):new THREE.Vector3(1,2,0));timeEl.textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')} / 01:30`;bar.style.width=(t/90*100)+'%';renderer.render(scene,camera)}
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;if(playing){elapsed+=dt;if(elapsed>=90){elapsed=90;playing=false;document.getElementById('play').textContent='▶ Play'}}const t=elapsed;updateStory(t);speakCurrentCaption(t);soundEvent(t);if(window.__stopAnimationRecording)window.__stopAnimationRecording();giant.position.y=Math.abs(Math.sin(now*.002))*.07;giant.rotation.y=Math.sin(now*.0008)*.08;princess.position.y=Math.sin(now*.0022)*.04;monster.rotation.y=Math.sin(now*.003)*.18;crystal.rotation.y+=dt*1.2;crystal.rotation.x+=dt*.35;particles.children.forEach(p=>{p.position.y+=Math.sin(now*.001+p.userData.phase)*dt*.35});const targetX=t<18?0:(t<30?2.5:(t<55?1.5:(t<78?0:0))),targetZ=t>39&&t<65?15:(t>65?16:18);camera.position.x+=(targetX-camera.position.x)*.025;camera.position.z+=(targetZ-camera.position.z)*.02;camera.lookAt(t>29&&t<65?new THREE.Vector3(2.5,2.4,0):new THREE.Vector3(t>65?0:1,2,0));timeEl.textContent=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')} / 01:30`;bar.style.width=(t/90*100)+'%';renderer.render(scene,camera)}
 requestAnimationFrame(animate);document.getElementById('play').onclick=()=>{ensureAudio();if(elapsed>=90)elapsed=0;playing=!playing;if(playing){lastSfx=-1;lastCaption=-1;speakBangla(caption.textContent)}document.getElementById('play').textContent=playing?'❚❚ Pause':'▶ Play'};document.getElementById('restart').onclick=()=>{ensureAudio();if('speechSynthesis'in window)speechSynthesis.cancel();lastCaption=-1;lastSfx=-1;elapsed=0;playing=true;speakBangla(caption.textContent);document.getElementById('play').textContent='❚❚ Pause'};addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
